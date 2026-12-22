@@ -1,0 +1,5 @@
+import IncompatibleIntersections
+
+#print axioms IncompatibleIntersections.half
+#print axioms IncompatibleIntersections.incompatible
+#print axioms IncompatibleIntersections.conjecture

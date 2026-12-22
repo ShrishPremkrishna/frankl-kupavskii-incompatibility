@@ -1,0 +1,443 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,margin=1.02in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amssymb,microtype}
+\usepackage{newunicodechar}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{pdftitle={Incompatible intersection properties: a proof of a conjecture of Frankl and Kupavskii},pdfauthor={Shrish Premkrishna}}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{Φ}{\ensuremath{\Phi}}
+\newunicodechar{∀}{\ensuremath{\forall}}
+\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{∧}{\ensuremath{\wedge}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{≥}{\ensuremath{\ge}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{𝓝}{\ensuremath{\mathcal{N}}}
+\newunicodechar{₀}{\ensuremath{_0}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\F}{\mathcal F}
+\newcommand{\D}{\mathcal D}
+\newcommand{\G}{\mathcal G}
+\newcommand{\E}{\mathbb E}
+\newcommand{\size}[1]{\lvert #1\rvert}
+\newcommand{\core}[2]{[#1]_{#2}}
+
+\title[Incompatible intersection properties]{Incompatible intersection properties:\\ a proof of a conjecture of Frankl and Kupavskii}
+\author{Shrish Premkrishna}
+\date{December 22, 2026}
+\thanks{Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International}.}
+\subjclass[2020]{05D05}
+\keywords{Intersecting family, $r$-wise intersecting family, shifting, stability}
+
+\begin{document}
+
+\begin{abstract}
+Suppose that any $r$ members of a family of subsets of $\{1,\dots,n\}$ have at least $s$ common points, where $r\ge3$ and $s\ge1$. We show that requiring in addition that any two members have at least $t$ common points cuts the limiting maximum density exactly in half, if $t$ is large in terms of $r$ and $s$. For $r=3$ this is a conjecture of Frankl and Kupavskii. The main step is a stability theorem for $r$-wise $s$-intersecting families that Ma proved with his recent solution of the Erd\H{o}s--Frankl conjecture. What we add is a lemma on three cross-intersecting families and a short comparison based on it. We also give a self-contained proof of the part of Ma's results that we need, following his method in a range where it becomes simpler. The whole proof has been formally verified in Lean.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A family $\F$ of subsets of $[n]=\{1,\dots,n\}$ is \emph{$r$-wise $s$-intersecting} if $\size{F_1\cap\dots\cap F_r}\ge s$ for all $F_1,\dots,F_r\in\F$, where repetitions are allowed. For $r=2$ we say \emph{pairwise} $s$-intersecting. The \emph{density} of $\F$ is $\size\F/2^n$. Let $w_{r,s}(n)$ be the largest density of an $r$-wise $s$-intersecting family of subsets of $[n]$, and let $W(n)=W_{r,s,t}(n)$ be the largest density of a family that is both $r$-wise $s$-intersecting and pairwise $t$-intersecting.
+
+Two families with the two properties that contain all supersets of their members can be intersected, and by the Harris--Kleitman inequality \cite{Harris,Kl66} the density of the intersection is at least the product of the densities. Frankl and Kupavskii~\cite{FK} call the properties \emph{incompatible} if one cannot do better in the limit, that is if
+\begin{equation}\label{eq:incompatible}
+ \liminf_{n\to\infty}W_{r,s,t}(n)=\liminf_{n\to\infty}w_{r,s}(n)\,w_{2,t}(n).
+\end{equation}
+They proved that being $3$-wise $1$-intersecting and being pairwise $t$-intersecting are incompatible for $t\ge32$. We take the definition~\eqref{eq:incompatible} and their general conjecture from Banerjee~\cite[Section~4]{Ban}, since the preprint version of~\cite{FK} contains neither of them: \emph{For every integer $s\ge1$ there exists an integer $t_0(s)$ such that for all $t\ge t_0(s)$, the properties of being $3$-wise $s$-intersecting and $t$-intersecting are incompatible.} Banerjee proved that one can take $t_0(1)=3$, which is best possible, and noted that the conjecture was open for every $s\ge2$. We prove it, also with any $r\ge3$ in place of $3$.
+
+\begin{theorem}\label{thm:main}
+Let $r\ge3$ and $s\ge1$. The densities $w_{r,s}(n)$ have a limit $q$, and $w_{r,s}(n)\le q$ for all $n$. There is a number $t_0$ such that for every $t\ge t_0$
+\[
+ W_{r,s,t}(n)<\frac q2\quad\text{for all }n,\qquad\text{and}\qquad \lim_{n\to\infty}W_{r,s,t}(n)=\frac q2 .
+\]
+\end{theorem}
+
+It is well known that $w_{2,t}(n)\to\frac12$ for every fixed $t\ge1$. So the two properties are incompatible for all $t\ge t_0$, and the case $r=3$ is the conjecture.
+
+\subsection*{The work of Ma}
+Our proof rests on recent work of Ma~\cite{Ma}, to whom the main step is due. If $M$ is a set of $s+ri$ points, then the sets that omit at most $i$ points of $M$ form an $r$-wise $s$-intersecting family. Erd\H{o}s and Frankl conjectured that one of these families is always largest. Frankl, Wang, Yang and Zhang~\cite{FWYZ} proved this for $r\ge5$ in a preprint of December 16, 2026. Ma proved it for all $r\ge3$ by a different method, in a preprint of December 17, 2026. With Theorem~\ref{thm:main}, his result~\cite[Theorem~1.1]{Ma} gives the value of the limit.
+
+\begin{corollary}\label{cor:Q}
+Let $r\ge3$ and $s\ge1$, and let $t$ be sufficiently large. Then
+\[
+ \lim_{n\to\infty}W_{r,s,t}(n)=\frac12\max_{i\ge0}\,2^{-(s+ri)}\sum_{j=0}^i\binom{s+ri}j .
+\]
+\end{corollary}
+
+Ma also proved a stability theorem~\cite[Theorem~1.5]{Ma}: there is a $\rho>0$, depending only on $r$ and $s$, such that every $r$-wise $s$-intersecting family whose density is larger than $w_{r,s}(n)-\rho$ is contained in one of the largest families. With this theorem the conjecture follows from one new lemma and a short comparison, and these are the contribution of this paper. The lemma says that if any choice of one member from each of three families has a common point, one of the families is pairwise $2$-intersecting of density $\frac12-\delta$ and another one is not small, then the third one has density $O(\delta^2)$ (Lemma~\ref{lem:three}). The argument in Section~\ref{sec:proof} begins like Ma's proof of~\cite[Theorem~1.3]{Ma}. The traces of almost all members on a bounded number of points form an $r$-wise $s$-intersecting family, and by the stability theorem they belong to one of the largest families. Then we divide the given family into the sections at the possible traces on the block of that family. The pairwise condition bounds the density of every section by $\frac12$. If the sections at the forbidden traces are not all empty, then the lemma shows that the sections at the allowed traces lose more than the others contribute.
+
+A reader who accepts Ma's stability theorem can use it in place of Proposition~\ref{prop:stability}, with the block of the largest family in place of $[N]$, and skip Sections~\ref{sec:pivots} to~\ref{sec:stability}. We include these sections because Ma's preprint has not been refereed yet, because the part that we need has a simpler proof, and because it allowed us to verify the whole argument formally (Section~\ref{sec:lean}). We only need families that are stable under shifts, and ground sets that are large in terms of $r$ and $s$. The method of these sections is Ma's. This includes the notions of admissible families and pivots, the exchange lemma, the projection along the last $r$ points and the comparison of pivots, and the plan of the stability proof. We give references to his paper at each step. The main difference is that Ma derives stability from his description of all largest families. We show instead by an argument on the sizes of pivots that largest stable families depend only on the first $s+rs$ points (Lemma~\ref{lem:return} and Theorem~\ref{thm:bounded}). This avoids the most delicate part of his proof, but it does not give the value of $q$.
+
+We have made no attempt to find a good value of $t_0$. The proof gives a very large one.
+
+\section{Complements and shifts}\label{sec:shifts}
+
+It is convenient to work with the complements of the members. From now on we fix $r\ge3$ and $s\ge1$. As in~\cite{Ma}, a family $\D$ of subsets of $[m]$ is \emph{admissible} if any $r$ of its members, repetitions allowed, cover at most $m-s$ points. Thus $\D$ is admissible if and only if the complements form an $r$-wise $s$-intersecting family. Let $w(m)=2^mw_{r,s}(m)$ be the largest size of an admissible family on $[m]$.
+
+For $a\le m$ and a family $\G$ of subsets of $[a]$ let $\core\G m=\{A\subseteq[m]:A\cap[a]\in\G\}$. If $\G$ is admissible, then so is $\core\G m$. Hence
+\begin{equation}\label{eq:mono}
+ w(m)\ge2^{m-a}w(a)\qquad(a\le m).
+\end{equation}
+
+We write $A-x+y$ for $(A\setminus\{x\})\cup\{y\}$. For $x<y$ the \emph{right shift} $x\to y$ replaces every member $A$ of a family with $x\in A$ and $y\notin A$ by $A-x+y$, unless this set is already a member. We call a family \emph{stable} if it contains all subsets of its members and no right shift changes it. In a stable family we can replace a point of a member by a larger point outside the member and get another member.
+
+\begin{lemma}\label{lem:shift}
+Let $\D$ be a family of subsets of $[m]$ that contains all subsets of its members. There is a stable family $\D'$ of subsets of $[m]$ with the following properties.
+\begin{enumerate}
+\item[(a)] $\D'$ has as many members as $\D$, and the sizes of the members have the same sum.
+\item[(b)] If any $k$ members of $\D$, repetitions allowed, cover at most $m-u$ points, then so do any $k$ members of $\D'$.
+\item[(c)] $\size{\D'\setminus\mathcal E}\le\size{\D\setminus\mathcal E}$ for every stable family $\mathcal E$ of subsets of $[m]$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We apply right shifts as long as they change the family. Each one increases the sum of all points of all members, so this ends. We check that one shift $x\to y$ has the required properties. On the sections of the family at the traces $\{x\}$ and $\{y\}$ on $\{x,y\}$ it takes the intersection and the union. So all subsets of members are still members. Property (a) is clear.
+
+(b) Let $A_1',\dots,A_k'$ be members of the shifted family with union $K'$. If all of them were members before, there is nothing to show. Replace the new ones by their originals, and let $K$ be the union of the resulting members of $\D$. A new member contains $y$ and not $x$, and its original contains $x$ and not $y$. So $y\in K'$, $x\in K$, and $K$ and $K'$ agree on all other points. If $x\notin K'$ or $y\in K$, then $\size{K'}\le\size K$. Otherwise some $A_j'$ contains $x$. It is not new, and it does not contain $y$ because $y\notin K$. It was not moved, so $A_j'-x+y\in\D$. If we use this set in place of $A_j'$, we get $k$ members of $\D$ whose union contains $K'$.
+
+(c) The shift maps each member of $\D$ to itself or to $A-x+y$. If the image is not in $\mathcal E$, then $A\notin\mathcal E$, because $\mathcal E$ is stable.
+\end{proof}
+
+If we add all subsets of its members to an admissible family, it stays admissible. So for every $m$ there is a stable admissible family with $w(m)$ members.
+
+\section{Pivots}\label{sec:pivots}
+
+This section and the next one follow Sections~3 to~5 of~\cite{Ma}. Let $\D$ be a stable admissible family on $[m]$, where $m\ge1$. A \emph{pivot} is a member $F$ with $m\notin F$ and $F+m\notin\D$. We write $F+m$ for $F\cup\{m\}$. A \emph{tight tuple} consists of $r$ members of $\D$ that do not contain $m$ and cover at least $m-s$ points. It \emph{meets} a set of pivots if one of its entries belongs to it. Tight tuples are the critical tuples of~\cite{Ma}.
+
+\begin{lemma}\label{lem:tight}
+\begin{enumerate}
+\item[(a)] The entries of a tight tuple are pairwise disjoint pivots, and their sizes have sum $m-s$.
+\item[(b)] If a pivot $F$ is contained in a member $A$ with $m\notin A$, then $F=A$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) If an entry $F$ is not a pivot, replace it by $F+m$. If a point $x$ is in two entries, replace it in one of them by $m$. In both cases we get $r$ members of $\D$ that cover one more point, which contradicts admissibility. So the entries are disjoint pivots, and they cover exactly $m-s$ points.
+
+(b) If $x\in A\setminus F$, then $A-x+m$ is a member that contains $F+m$.
+\end{proof}
+
+\begin{lemma}[Exchange, {\cite[(3.3)]{Ma}}]\label{lem:exchange}
+Let $S$ and $M$ be disjoint sets of pivots such that every tight tuple that meets $S$ also meets $M$. Then $\D^*=(\D\setminus M)\cup\{F+m:F\in S\}$ is admissible, contains all subsets of its members and has $\size\D+\size S-\size M$ members.
+\end{lemma}
+\begin{proof}
+Suppose that $r$ members of $\D^*$ cover more than $m-s$ points. Remove $m$ from all of them. This gives a tight tuple of $\D$, and all its entries are pivots. No entry is in $M$: an entry $F\in M$ would come from $F$ or $F+m$, but $F\notin\D^*$, and $F+m\notin\D$ and $F\notin S$. So the tuple does not meet $S$. Then the $r$ sets are members of $\D$, a contradiction.
+
+Let $B$ be a proper subset of a member $A$ of $\D^*$. If $A=F+m$ with $F\in S$, then $B\subseteq F$ or $B\subseteq F-x+m$ for some $x\in F$. So $B\in\D$ in all cases, and we have to show that $B\notin M$. Suppose that $B$ is a pivot in $M$. If $A=F+m$ with $F\in S$, then $B\subseteq F$, and $B=F$ by Lemma~\ref{lem:tight}(b), a contradiction. So $A\in\D$. If $m\in A$, then $B+m\subseteq A$ would be a member of $\D$. If $m\notin A$, then $B=A$ by Lemma~\ref{lem:tight}(b). Both are impossible. The number of members is clear.
+\end{proof}
+
+We say that $\D$ is \emph{balanced} if $\size S\le\size M$ for all $S$ and $M$ as in Lemma~\ref{lem:exchange}. If $\size\D=w(m)$, then $\D$ is balanced. In this case we also need the following lemma, which has no counterpart in~\cite{Ma}.
+
+\begin{lemma}[Return]\label{lem:return}
+Let $\size\D=w(m)$, and let $S$ and $M$ be as in Lemma~\ref{lem:exchange} with $\size S=\size M$. Then every nonempty $F\in M$ is an entry of a tight tuple whose other entries are not in $M$.
+\end{lemma}
+\begin{proof}
+The family $\D^*$ has $w(m)$ members, and $F\notin\D^*$. So $\D^*\cup\{F\}$ is not admissible, and there are $r$ members of it, among them $F$, that cover more than $m-s$ points. Remove $m$ from all of them. This gives a tight tuple of $\D$ with the entry $F$. It has $F$ as an entry only once, since the entries are disjoint. As in the last proof, the entries that come from members of $\D^*$ are not in $M$.
+\end{proof}
+
+\section{Projection along the last \texorpdfstring{$r$}{r} points}\label{sec:projection}
+
+In this section we assume that $m=s+rd$ with $d\ge s$, that $\D$ is a stable admissible family on $[m]$, and that \emph{every pivot has exactly $d$ points}. Put
+\[
+ p=m-r,\qquad T=\{p+1,\dots,m\},\qquad Z=T\setminus\{m\}.
+\]
+So $p-s=r(d-1)$. The \emph{core} of $A\subseteq[m]$ is $A\cap[p]$. For $V\subseteq T$ let $V^*=V$ if $V\ne\varnothing$ and $V^*=\{m\}$ if $V=\varnothing$. As in the proof of~\cite[Lemma~4.1]{Ma} we define a family $\mathcal A_V$ of subsets $X$ of $[p]$. If $\size X\ge d$, then $X\in\mathcal A_V$ if $X\cup V^*\in\D$. If $\size X<d$, then $X\in\mathcal A_V$ if $X\cup J\in\D$ for all $J\subseteq T\setminus V$ with $\size J\le d-\size X$. Clearly
+\begin{equation}\label{eq:sandwich}
+ X\cup T\in\D\ \Longrightarrow\ X\in\mathcal A_V\ \Longrightarrow\ X\in\D .
+\end{equation}
+
+\begin{lemma}[{\cite[Lemma~4.1]{Ma}}]\label{lem:admissible}
+Every $\mathcal A_V$ is an admissible family on $[p]$.
+\end{lemma}
+\begin{proof}
+Suppose that $X_1,\dots,X_r\in\mathcal A_V$ cover a set $C$ of more than $p-s=r(d-1)$ points. Then one of them, say $X_1$, has at least $d$ points. Add $V^*$ to $X_1$, and distribute points of $T\setminus V^*$ among the sets $X_k$ with fewer than $d$ points. Give each point to at most one set and at most $d-\size{X_k}$ points to $X_k$. Subject to this, distribute as many points as possible. The resulting sets $Y_1,\dots,Y_r$ are in $\D$.
+
+If they cover $T$, then they cover $\size C+r>m-s$ points, a contradiction. Otherwise all $Y_k$ have at least $d$ points and $Y_1$ has more, so $\size{Y_1}+\dots+\size{Y_r}>rd$. Now consider all $r$-tuples of members of $\D$ that cover $C$, whose sizes have a sum greater than $rd$, and such that no point of $T$ is in two of the sets. Choose one that covers as many points of $T$ as possible. As before it does not cover $T$. Let $y\in T$ be a point that is not covered. If a point $x\in[p]$ were in two of the sets, we could replace it by $y$ in one of them, against the choice. So the sets are pairwise disjoint and cover more than $rd=m-s$ points, a contradiction.
+\end{proof}
+
+We distinguish three kinds of pivots. Let $\mathcal L$ be the set of pivots contained in $[p]$, and $\mathcal H$ the set of pivots that meet $Z$. Let $\mathcal K\subseteq\mathcal H$ be the set of all $W\in\mathcal H$ with exactly one point in $Z$ whose core $X=W\cap[p]$ satisfies $X+y\in\D$ for all $y\in T$. Let $c$ be the number of different cores of members of $\mathcal K$. A core with $d-1$ points belongs to at most $\size Z=r-1$ of them, so
+\begin{equation}\label{eq:cores}
+ \size{\mathcal K}\le(r-1)c .
+\end{equation}
+
+The next lemma is a weaker form of the inequality in~\cite[Lemma~4.1]{Ma}.
+
+\begin{lemma}\label{lem:count}
+$\size\D+\size{\mathcal H}+c\le\sum_{V\subseteq T}\size{\mathcal A_V}+\size{\mathcal L}$.
+\end{lemma}
+\begin{proof}
+For $X\subseteq[p]$ let $\alpha(X)$ be the number of $V\subseteq T$ with $X\in\mathcal A_V$, and $\beta(X)$ the number of $J\subseteq T$ with $X\cup J\in\D$. Then $\sum_X\alpha(X)=\sum_V\size{\mathcal A_V}$ and $\sum_X\beta(X)=\size\D$.
+
+Let $\size X\ge d$. The condition for $V$ and $J=V$ is the same, except that for $V=\varnothing$ we ask for $X+m\in\D$ instead of $X\in\D$. So $\beta(X)=\alpha(X)$ if $X$ is not a pivot, and $\beta(X)=\alpha(X)+1$ if it is.
+
+Let $\size X<d$. Call $J\subseteq T$ good if $X\cup J'\in\D$ for all $J'\subseteq J$ with $\size{J'}\le d-\size X$. Then $\alpha(X)$ is the number of good sets, and every $J$ with $X\cup J\in\D$ is good. Let $F$ be a pivot with core $X$. It meets $Z$ in $d-\size X$ points. Let $J=(F\cap Z)+m$. Then $X\cup J=F+m\notin\D$. But $J$ is good. Indeed a subset of $J$ with at most $d-\size X$ points is contained in $F\cap Z$ or in $J\setminus\{y\}$ for some $y\in F\cap Z$, and $X\cup(J\setminus\{y\})=F-y+m\in\D$. Different $F$ give different $J$. Finally let $X$ be the core of a member $W$ of $\mathcal K$. Then $\size X=d-1$, and $T$ is good by the definition of $\mathcal K$, while $X\cup T\notin\D$ because it contains $W+m$. The sets $J$ considered before have two points now, and $\size T=r\ge3$. So $T$ is a further good set, and $\alpha(X)-\beta(X)$ is at least the number of pivots with core $X$ plus one.
+
+Adding these inequalities over all $X$ proves the lemma.
+\end{proof}
+
+The following comparison is Case~1 in the proof of~\cite[Lemma~5.1]{Ma}.
+
+\begin{lemma}\label{lem:compare}
+Suppose that $\D$ is balanced. Let $z\in Z$, and let $\mathcal K_z$ and $\mathcal R_z$ be the sets of all members of $\mathcal K$ and of $\mathcal H\setminus\mathcal K$ that contain $z$. Then
+\[
+ d\,\size{\mathcal L}\le d\,\size{\mathcal R_z}+(p-d+1)\size{\mathcal K_z}.
+\]
+\end{lemma}
+\begin{proof}
+For $F\in\mathcal L$ let $\ell(F)$ be the number of $x\in F$ with $F-x+z\notin\mathcal K$. For $W\in\mathcal K_z$ let $h(W)$ be the number of $y\in[p]\setminus W$ with $W-z+y\notin\mathcal L$.
+
+\emph{Claim. If a tight tuple has an entry $F\in\mathcal L$ with $\ell(F)>0$, then it has an entry $W$ with $z\in W$, and if $W\in\mathcal K$, then $h(W)\ge\ell(F)$.} Let $x\in F$ with $F-x+z\notin\mathcal K$. The set $F-x+z$ is a member by a right shift, and so are all $F-x+y$ with $y\in T$. So $F-x+z$ cannot be a pivot, which means that $F-x+z+m\in\D$. If no entry of the tuple contained $z$, we could replace $F$ by $F-x+z+m$. This would add $z$ and $m$ to the union and remove at most $x$, a contradiction. So there is an entry $W$ with $z\in W$. Let $W\in\mathcal K$. We have $x\notin W$, since the entries are disjoint. If $W-z+x$ were in $\mathcal L$, we could replace $F$ by $F-x+z+m$ and $W$ by $W-z+x$. The union would gain $m$ and lose nothing, a contradiction. So every $x$ that is counted by $\ell(F)$ is counted by $h(W)$.
+
+For $0\le k<d$ let $S_k=\{F\in\mathcal L:\ell(F)>k\}$ and $M_k=\mathcal R_z\cup\{W\in\mathcal K_z:h(W)>k\}$. By the claim every tight tuple that meets $S_k$ meets $M_k$. As $\D$ is balanced, $\size{S_k}\le\size{M_k}$. We add these inequalities over all $k$ and use $\ell(F)\le d$. This gives
+\begin{equation}\label{eq:levels}
+ \sum_{F\in\mathcal L}\ell(F)\le d\,\size{\mathcal R_z}+\sum_{W\in\mathcal K_z}h(W).
+\end{equation}
+The number of pairs $(F,x)$ with $F\in\mathcal L$, $x\in F$ and $F-x+z\in\mathcal K$ is $d\size{\mathcal L}-\sum\ell(F)$. By $W=F-x+z$ these pairs correspond to the pairs $(W,x)$ with $W\in\mathcal K_z$, $x\in[p]\setminus W$ and $W-z+x\in\mathcal L$, and the number of these is $(p-d+1)\size{\mathcal K_z}-\sum h(W)$. Together with~\eqref{eq:levels} this proves the lemma.
+\end{proof}
+
+\begin{proposition}\label{prop:uniform}
+Suppose that $\D$ is balanced and that $\sum_{V\subseteq T}\size{\mathcal A_V}\le\size\D$. Then $\sum_V\size{\mathcal A_V}=\size\D$, $\size{\mathcal L}=\size{\mathcal H}$, and every member of $\mathcal H$ contains $Z$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:count}, $\size{\mathcal L}\ge\size{\mathcal H}+c$. We add the inequalities of Lemma~\ref{lem:compare} over all $z\in Z$. Every member of $\mathcal K$ is in exactly one of the sets $\mathcal K_z$. With~\eqref{eq:cores} we get
+\[
+ (r-1)d\,\size{\mathcal H}+d\,\size{\mathcal K}\le(r-1)d\,(\size{\mathcal H}+c)\le(r-1)d\,\size{\mathcal L}\le(r-1)d\,\size{\mathcal H\setminus\mathcal K}+(p-d+1)\size{\mathcal K},
+\]
+and hence $rd\,\size{\mathcal K}\le(p-d+1)\size{\mathcal K}$. But $p-d+1=s+r(d-1)-d+1<rd$, because $s\le d$. So $\mathcal K=\varnothing$. Now Lemma~\ref{lem:compare} says that $\size{\mathcal L}\le\size{\mathcal R_z}\le\size{\mathcal H}\le\size{\mathcal L}$ for every $z\in Z$. So $\size{\mathcal L}=\size{\mathcal H}$, and every member of $\mathcal H$ contains every $z\in Z$. The remaining equality follows from Lemma~\ref{lem:count}.
+\end{proof}
+
+\section{Largest families depend on few points}\label{sec:bounded}
+
+\begin{theorem}\label{thm:bounded}
+Let $N=s+rs$ and $m\ge N$. Then $w(m)=2^{m-N}w(N)$, and every stable admissible family $\D$ on $[m]$ with $w(m)$ members is equal to $\core\G m$ for an admissible family $\G$ on $[N]$ with $w(N)$ members.
+\end{theorem}
+\begin{proof}
+We use induction on $m$. For $m=N$ there is nothing to show. Let $m>N$. We show that $\D$ has no pivots. Then $\D=\core{\D_0}m$, where $\D_0$ is the family of all members that do not contain $m$. It is a stable family on $[m-1]$, and it is admissible because we can add $m$ to its members. So $w(m)=2\size{\D_0}\le2w(m-1)$. By~\eqref{eq:mono} equality holds, and the assertion follows by induction.
+
+As in~\cite[Lemma~3.3]{Ma}, let $P_<$, $P_=$ and $P_>$ be the sets of pivots with less than, exactly and more than $(m-s)/r$ points. By Lemma~\ref{lem:tight}(a) a tight tuple that meets $P_<$ or $P_>$ meets both. As $\D$ is balanced, $\size{P_<}=\size{P_>}$.
+
+\emph{Step 1: $P_==\varnothing$.} Let $\D^*$ arise from $\D$ by the exchange with $S=P_<$ and $M=P_>$. It has $w(m)$ members. We show that it is stable. Consider a right shift $x\to y$ of a member $A$ of $\D^*$. Let first $A\in\D$. Then $B=A-x+y\in\D$. Suppose that $B\in P_>$. Then $m\notin A$ and $y\ne m$. The set $A$ has as many points as $B$ and is not in $P_>$, so it is not a pivot. Hence $A+m\in\D$ and $B+m\in\D$, a contradiction. Now let $A=F+m$ with $F\in P_<$. Then $x,y\ne m$, and $F'=F-x+y$ is a member of $\D$ with $\size F$ points. So $F'+m\in\D$ or $F'\in P_<$, and $A-x+y=F'+m\in\D^*$ in both cases. So $\D^*$ is stable, and it is easy to see that its pivots are the members of $P_=$.
+
+Suppose that $P_=\ne\varnothing$. Then $m=s+rd$ for an integer $d$, and $d>s$. All pivots of $\D^*$ have $d$ points, $\D^*$ is balanced, and by Lemma~\ref{lem:admissible} and~\eqref{eq:mono} the families $\mathcal A_V$ for $\D^*$ satisfy $\size{\mathcal A_V}\le w(p)\le2^{-r}w(m)$. So Proposition~\ref{prop:uniform} applies to $\D^*$. We get $\size{\mathcal L}=\size{\mathcal H}>0$, and all members of $\mathcal H$ have a point in common. Hence a tight tuple has at most one entry in $\mathcal H$, and if it meets $\mathcal H$, then it meets $\mathcal L$. By Lemma~\ref{lem:return} with $S=\mathcal H$ and $M=\mathcal L$ there is a tight tuple with only one entry in $\mathcal L$. It has $r-1\ge2$ entries in $\mathcal H$, a contradiction.
+
+\emph{Step 2: $P_<=P_>=\varnothing$.} Suppose that these sets are not empty. Let $a$ be the least size of a member of $P_>$ and $b$ the largest size of a member of $P_<$. The empty set is not a pivot, because by Lemma~\ref{lem:tight}(b) it would be the only one. By Lemma~\ref{lem:return} with $S=P_<$ and $M=P_>$, a member of $P_>$ with $a$ points is in a tight tuple whose other entries are in $P_<$. So $m-s\le a+(r-1)b$. With the roles of $S$ and $M$ exchanged we get $m-s\ge b+(r-1)a$. Hence $(r-2)a\le(r-2)b$. But $a>b$ and $r\ge3$, a contradiction.
+\end{proof}
+
+By Theorem~\ref{thm:bounded} the densities $w_{r,s}(m)$ are constant for $m\ge N$, and by~\eqref{eq:mono} they do not decrease. This proves the first statement of Theorem~\ref{thm:main}, with
+\[
+ q=2^{-N}w(N),\qquad N=s+rs .
+\]
+
+\section{Stability}\label{sec:stability}
+
+\begin{proposition}\label{prop:stability}
+There is an $\varepsilon>0$, depending only on $r$ and $s$, such that the following holds for all $m\ge N$. Let $\D$ be a stable admissible family on $[m]$ with $\size\D>w(m)-\varepsilon2^m$. Then $\D\subseteq\core\G m$ for an admissible family $\G$ on $[N]$ with $w(N)$ members.
+\end{proposition}
+
+Ma's theorem~\cite[Theorem~1.5]{Ma} is stronger. It holds for all admissible families, and it describes $\G$. Our proof follows the plan of his proof~\cite[Lemma~6.1]{Ma}. We use Theorem~\ref{thm:bounded} in place of his description of the largest families, and Sperner's theorem in place of an estimate for influences. We first show that it is enough to know $\D$ approximately. The proof of Lemma~\ref{lem:rigid} is that of~\cite[(6.1)]{Ma}.
+
+\begin{lemma}\label{lem:completion}
+Let $\G$ be an admissible family on $[N]$ with $w(N)$ members, and let $P\subseteq[N]$ with $P\notin\G$. There are $X_2,\dots,X_r\in\G$ such that $P\cup X_2\cup\dots\cup X_r$ has more than $N-s$ points.
+\end{lemma}
+\begin{proof}
+The family $\G\cup\{P\}$ is not admissible, so $r$ of its members cover more than $N-s$ points, and $P$ is one of them. If $P$ occurs more than once, replace the other occurrences by any member of $\G$. The union does not get smaller.
+\end{proof}
+
+\begin{lemma}\label{lem:rigid}
+Let $\G$ be as in Lemma~\ref{lem:completion}, and let $\D$ be a stable admissible family on $[m]$, $m\ge N$, with $\size{\core\G m\setminus\D}<2^{m-N-1}$. Then $\D\subseteq\core\G m$.
+\end{lemma}
+\begin{proof}
+Let $A\in\D$ and suppose that $P=A\cap[N]\notin\G$. Choose $X_2,\dots,X_r$ as in Lemma~\ref{lem:completion}, and put $E=[m]\setminus[N]$. For each $k$, more than half of all $Y\subseteq E$ satisfy $X_k\cup Y\in\D$. So there is a $Y$ with $X_2\cup Y\in\D$ and $X_3\cup(E\setminus Y)\in\D$. These two sets, $A$ and $X_4,\dots,X_r$ are members of $\D$, and they cover $E$ and more than $N-s$ points of $[N]$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:small}
+Let $\D$ be a stable admissible family on $[m]$, and let $r\le m$, $p=m-r$ and $T=[m]\setminus[p]$.
+\begin{enumerate}
+\item[(a)] $\D$ has at most $\binom{m-1}{\lfloor(m-1)/2\rfloor}$ pivots.
+\item[(b)] There are at most $r\binom p{\lfloor p/2\rfloor}$ sets $X\subseteq[p]$ with $X\in\D$ and $X\cup T\notin\D$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:tight}(b) no pivot contains another one, so (a) follows from Sperner's theorem~\cite{Sperner}. In (b), for every such $X$ there is a $y\in T$ with $X\cup U\in\D$ and $X\cup U\cup\{y\}\notin\D$, where $U=\{y+1,\dots,m\}$. For fixed $y$ no such $X$ is properly contained in another one, $X'$: otherwise we could replace a point of $X'\setminus X$ by $y$ in $X'\cup U$ and get a member that contains $X\cup U\cup\{y\}$. So there are at most $\binom p{\lfloor p/2\rfloor}$ such sets for each of the $r$ values of $y$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:stability}]
+Since $\binom n{\lfloor n/2\rfloor}=o(2^n)$, there is an $m_1\ge N+r$ such that for all $m>m_1$
+\begin{equation}\label{eq:m1}
+ \binom{m-1}{\lfloor(m-1)/2\rfloor}\le2^{m-N-2}\qquad\text{and}\qquad r\binom{m-r}{\lfloor(m-r)/2\rfloor}\le2^{m-r-N-2}.
+\end{equation}
+Put $\varepsilon=2^{-m_1-1}$, so that $\varepsilon<2^{-N-2}$. If $N\le m\le m_1$, then $\size\D>w(m)-1$, and $\D$ has $w(m)$ members. In this case the assertion follows from Theorem~\ref{thm:bounded}. Suppose that the proposition is false for this $\varepsilon$, and let $m$ be minimal such that there is a counterexample on $[m]$. Then $m>m_1$. Among the counterexamples on $[m]$ let $\D$ be one with the largest number of members, and among these one for which the sum of the sizes of the members is largest.
+
+\emph{Step 1. If an exchange of $\D$ as in Lemma~\ref{lem:exchange} gives a family $\D^*$, then $\D^*$ does not have more members than $\D$, and if it has equally many, the sum of their sizes is not larger.} Suppose that this is false. Let $\D'$ be the stable family that Lemma~\ref{lem:shift} gives for $\D^*$. By the choice of $\D$ it is not a counterexample, so $\D'\subseteq\core\G m$ for some $\G$ as in the proposition. Since $\D$ is stable, $\size{\D'\setminus\D}\le\size{\D^*\setminus\D}$, and this is at most the number of pivots. By Theorem~\ref{thm:bounded} $\core\G m$ has $w(m)$ members. So
+\[
+ \size{\core\G m\setminus\D}\le\size{\core\G m\setminus\D'}+\size{\D'\setminus\D}<\varepsilon2^m+2^{m-N-2}<2^{m-N-1}.
+\]
+By Lemma~\ref{lem:rigid} $\D\subseteq\core\G m$, a contradiction.
+
+\emph{Step 2. All pivots have $d=(m-s)/r$ points, and there are pivots.} By Step~1 $\D$ is balanced. As in the proof of Theorem~\ref{thm:bounded} it follows that $\size{P_<}=\size{P_>}$. The exchange with $S=P_>$ and $M=P_<$ keeps the number of members and increases the sum of their sizes, unless both sets are empty. So they are empty. If there were no pivots, then $\D=\core{\D_0}m$ for a stable admissible family $\D_0$ on $[m-1]$, and $\size{\D_0}=\frac12\size\D>w(m-1)-\varepsilon2^{m-1}$. By the choice of $m$ the assertion holds for $\D_0$, and hence for $\D$.
+
+\emph{Step 3. We have $\size{\mathcal A_V}<2^{-r}\size\D$ for all $V\subseteq T$, in the notation of Section~\ref{sec:projection}.} Suppose that $\size{\mathcal A_V}\ge2^{-r}\size\D$ for some $V$. Add all subsets of its members to $\mathcal A_V$, and let $\mathcal A'$ be the stable family that Lemma~\ref{lem:shift} gives for the result. It is admissible by Lemma~\ref{lem:admissible}, and it has at least $2^{-r}\size\D>w(p)-\varepsilon2^p$ members, where $p=m-r\ge N$. By the choice of $m$ we have $\mathcal A'\subseteq\core\G p$ for some $\G$. The family $\mathcal B=\{X\subseteq[p]:X\cup T\in\D\}$ is stable. By~\eqref{eq:sandwich} all members of $\mathcal A_V$ and all their subsets are in $\D$. So Lemma~\ref{lem:shift}(c) and Lemma~\ref{lem:small}(b) give $\size{\mathcal A'\setminus\mathcal B}\le r\binom p{\lfloor p/2\rfloor}$. If $A\subseteq[m]$ and $A\cap[p]\in\mathcal B$, then $A\in\D$. Therefore
+\[
+ \size{\core\G m\setminus\D}\le2^r\size{\core\G p\setminus\mathcal B}\le2^r\Bigl(\size{\core\G p\setminus\mathcal A'}+\size{\mathcal A'\setminus\mathcal B}\Bigr)<2^r\bigl(\varepsilon2^p+2^{p-N-2}\bigr)<2^{m-N-1}.
+\]
+Again $\D\subseteq\core\G m$ by Lemma~\ref{lem:rigid}, a contradiction.
+
+By Step 3 $\sum_V\size{\mathcal A_V}<\size\D$. Since $d\ge s$, this contradicts Proposition~\ref{prop:uniform}.
+\end{proof}
+
+\section{Three cross-intersecting families}\label{sec:three}
+
+\begin{lemma}\label{lem:three}
+Let $\mathcal U$, $\mathcal V$ and $\mathcal C$ be families of subsets of a finite set $E$ such that $X\cap Y\cap Z\ne\varnothing$ for all $X\in\mathcal U$, $Y\in\mathcal V$ and $Z\in\mathcal C$. Suppose that $\mathcal U$ is pairwise $2$-intersecting and contains all supersets of its members. Then the densities $\alpha$, $\beta$ and $\gamma$ of $\mathcal U$, $\mathcal V$ and $\mathcal C$ satisfy $\alpha<\frac12$ and
+\[
+ \alpha^2\beta\gamma\le\bigl(\tfrac12-\alpha\bigr)^2 .
+\]
+\end{lemma}
+\begin{proof}
+We may assume that $\mathcal U\ne\varnothing$. A pairwise intersecting family contains at most one of any two complementary sets, so $\alpha\le\frac12$. If $\alpha=\frac12$, it contains exactly one of them. Let $X$ be a member of $\mathcal U$ with the smallest number of points, and $x\in X$. Then $X\setminus\{x\}\notin\mathcal U$, so its complement is in $\mathcal U$. But this set has only the point $x$ in common with $X$. Hence $\alpha<\frac12$.
+
+For a family $\mathcal S$ of subsets of $E$ and $S\subseteq E$ let $\widehat{\mathcal S}(S)$ be the mean of $1_{\mathcal S}(X)(-1)^{\size{X\cap S}}$ over all $X\subseteq E$. The functions $X\mapsto(-1)^{\size{X\cap S}}$ are orthonormal, so $\sum_S\widehat{\mathcal S}(S)^2$ is the density of $\mathcal S$. Let $X$ and $Y$ be independent uniformly random subsets of $E$. Since $X\cap Y\cap(X\triangle Y)=\varnothing$, it never happens that $X\in\mathcal U$, $Y\in\mathcal V$ and $X\triangle Y\in\mathcal C$. The expansion of this probability is
+\begin{equation}\label{eq:zero}
+ 0=\sum_{S\subseteq E}\widehat{\mathcal U}(S)\widehat{\mathcal V}(S)\widehat{\mathcal C}(S)=\alpha\beta\gamma+\sum_{S\ne\varnothing}\widehat{\mathcal U}(S)\widehat{\mathcal V}(S)\widehat{\mathcal C}(S).
+\end{equation}
+Let $S\ne\varnothing$ and $j\in S$. We combine the terms of $\widehat{\mathcal U}(S)$ for $X$ and $X\cup\{j\}$, where $j\notin X$. They cancel unless $X\cup\{j\}\in\mathcal U$ and $X\notin\mathcal U$. So $\size{\widehat{\mathcal U}(S)}$ is at most the proportion of these $X\cup\{j\}$ among all subsets of $E$, which is $2\alpha'-\alpha$, where $\alpha'$ is the density of the family of all members of $\mathcal U$ that contain $j$. After removal of $j$ these members are still pairwise intersecting. So $\alpha'\le\frac14$ and $\size{\widehat{\mathcal U}(S)}\le\frac12-\alpha$. By~\eqref{eq:zero} and the Cauchy--Schwarz inequality
+\[
+ \alpha\beta\gamma\le\bigl(\tfrac12-\alpha\bigr)\sum_S\size{\widehat{\mathcal V}(S)\widehat{\mathcal C}(S)}\le\bigl(\tfrac12-\alpha\bigr)\sqrt{\beta\gamma}.
+\]
+This implies the assertion.
+\end{proof}
+
+\section{Prefixes}\label{sec:prefix}
+
+The following inequality is due to Frankl~\cite[Proposition~8.1]{Fr87}, and we repeat his proof in terms of complements.
+
+\begin{lemma}[Frankl]\label{lem:prefix}
+Let $\D$ be a stable admissible family on $[n]$ and $A_1,\dots,A_r\in\D$. There is a $j$ with $1\le j\le n$ and
+\begin{equation}\label{eq:prefix}
+ \size{A_1\cap[j]}+\dots+\size{A_r\cap[j]}\le j-s .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Suppose that the lemma is false. Among all $r$-tuples for which there is no such $j$ choose one for which the set $K$ of points that are not covered is smallest. As $\size K\ge s$, there is a $y\in K$ with $\size{K\cap[y]}=s$. If every point of $[y]$ is in at most one of the sets, then~\eqref{eq:prefix} holds for $j=y$. So there is a point $x<y$ that is in two of the sets, say in $A_1$ and $A_2$. The set $A_1'=A_1-x+y$ is in $\D$, and $A_1',A_2,\dots,A_r$ cover all points except those in $K\setminus\{y\}$. By the choice of $K$ there is a $j$ with~\eqref{eq:prefix} for this tuple. It does not satisfy~\eqref{eq:prefix} for the original tuple, so $x\le j<y$. By~\eqref{eq:prefix} at least $s$ points of $[j]$ are not covered by $A_1',A_2,\dots,A_r$. But these points are in $K$ and smaller than $y$, and there are only $s-1$ such points.
+\end{proof}
+
+For $k\le n$ we call a set $A\subseteq[n]$ \emph{rich} if $\size{A\cap[j]}\ge j/r$ for all $j$ with $k<j\le n$. This is condition~(6.3) in~\cite{Ma}.
+
+\begin{lemma}\label{lem:rich}
+The proportion of the subsets of $[n]$ that are not rich is at most $\omega(k)$, where $\omega(k)$ does not depend on $n$ and $\omega(k)\to0$ as $k\to\infty$.
+\end{lemma}
+\begin{proof}
+Let $B$ be a uniformly random subset of $[j]$. The mean of $(\frac45)^{3\size B}$ is $\bigl(\frac12(1+\frac{64}{125})\bigr)^j=(\frac{189}{250})^j$. If $3\size B<j$, then $(\frac45)^{3\size B}\ge(\frac45)^j$. So the probability that $\size B<j/3$ is at most $(\frac{189}{250}\cdot\frac54)^j=(\frac{189}{200})^j$. As $r\ge3$, the assertion holds with $\omega(k)=\sum_{j>k}(\frac{189}{200})^j$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+\subsection*{The lower bound}
+Let $t\ge1$ and let $\G$ be an admissible family on $[N]$ with $w(N)$ members. For $n\ge N$ consider all $A\subseteq[n]$ with $A\cap[N]\in\G$ and $\size{A\setminus[N]}\le\frac{n-N-t}2$. They form an admissible family, and any two of them cover at most $N+(n-N-t)=n-t$ points. So the complements have both properties. The number of subsets of an $e$-set with at most $\frac{e-t}2$ points is at least $\frac12\bigl(2^e-t\binom e{\lfloor e/2\rfloor}\bigr)$, because at most $t$ numbers $i$ satisfy $e-t<2i<e+t$. Hence
+\[
+ W_{r,s,t}(n)\ge\frac q2\bigl(1-o(1)\bigr).
+\]
+In the same way, the complements of the sets with at most $\frac{n-t}2$ points show that $w_{2,t}(n)\ge\frac12(1-o(1))$, and $w_{2,t}(n)\le\frac12$ is clear.
+
+\subsection*{The upper bound}
+Let $\varepsilon$ be as in Proposition~\ref{prop:stability}. By Lemma~\ref{lem:rich} we can choose $k\ge N$ such that $\omega=\omega(k)$ satisfies
+\begin{equation}\label{eq:omega}
+ 2\omega<\varepsilon\qquad\text{and}\qquad\omega<2^{-2N-6}.
+\end{equation}
+Put $t_0=k+2$ and let $t\ge t_0$. Let $\F$ be a nonempty family of subsets of $[n]$ with both properties. We show that its density is less than $q/2$. We have $n\ge t>k$. The complements of the members of $\F$, together with all their subsets, form an admissible family, and any two of its members cover at most $n-t$ points. By Lemma~\ref{lem:shift} there is a stable family $\D$ on $[n]$ with these properties and at least $\size\F$ members. Suppose that $\size\D\ge\frac q22^n$.
+
+\emph{The block.} This part follows the proof of~\cite[Theorem~1.3]{Ma}. For $P\subseteq[a]$, where $a\le k$, let $\D_P=\{Y\subseteq[n]\setminus[a]:P\cup Y\in\D\}$, and let $\mu_P$ be its density, as a family of subsets of $[n]\setminus[a]$. Any two members of $\D_P$ leave at least $t-a\ge2$ points of $[n]\setminus[a]$ uncovered, so their complements are pairwise $2$-intersecting. By the first statement of Lemma~\ref{lem:three}, applied with $\mathcal V=\mathcal C=\varnothing$,
+\begin{equation}\label{eq:half}
+ \mu_P<\tfrac12 .
+\end{equation}
+
+Let $\mathcal T$ be the family of the sets $A\cap[k]$ for all rich $A\in\D$, and of all their subsets. We claim that $\mathcal T$ is a stable admissible family on $[k]$. If $x<y\le k$, $x\in A$ and $y\notin A$, then $A-x+y$ is rich if $A$ is, and it follows that $\mathcal T$ is stable. Let $A_1,\dots,A_r\in\D$ be rich, and let $j$ be as in Lemma~\ref{lem:prefix}. If $j>k$, then the left side of~\eqref{eq:prefix} would be at least $j$. So $j\le k$, and at least $s$ points of $[j]\subseteq[k]$ are not covered. So $\mathcal T$ is admissible.
+
+By~\eqref{eq:half} we have $\frac q2\le2^{-n}\size\D\le\omega+\frac12\,2^{-k}\size{\mathcal T}$. As $w(k)=2^kq$, this gives $\size{\mathcal T}\ge w(k)-2\omega2^k>w(k)-\varepsilon2^k$. By Proposition~\ref{prop:stability} there is an admissible family $\G$ on $[N]$ with $w(N)$ members such that $A\cap[N]\in\G$ for all rich $A\in\D$.
+
+\emph{The other members.} This part is new. From now on let $a=N$. Put
+\[
+ \delta=2^{-N}\sum_{P\in\G}\bigl(\tfrac12-\mu_P\bigr),\qquad\eta=2^{-N}\sum_{P\notin\G}\mu_P .
+\]
+Since $\size\G=2^Nq$, the density of $\D$ is $\frac q2-\delta+\eta$. So $\delta\le\eta$. By~\eqref{eq:half} $\delta>0$. A member $A$ with $A\cap[N]\notin\G$ is not rich, so $\eta\le\omega$. For $P\in\G$ it follows that $\frac12-\mu_P\le2^N\delta\le2^N\omega<\frac14$, and $\mu_P>\frac14$.
+
+Let $P\subseteq[N]$ with $P\notin\G$, and choose $X_2,\dots,X_r\in\G$ as in Lemma~\ref{lem:completion}. If $Y\in\D_P$, $Y_2\in\D_{X_2}$ and $Y_3\in\D_{X_3}$, then $P\cup Y$, $X_2\cup Y_2$, $X_3\cup Y_3$ and $X_4,\dots,X_r$ are members of $\D$ that cover more than $N-s$ points of $[N]$. So $Y$, $Y_2$ and $Y_3$ do not cover $[n]\setminus[N]$. In other words, the complements of these sets in $[n]\setminus[N]$ have a common point. By Lemma~\ref{lem:three}, applied to the families of complements of $\D_{X_2}$, $\D_{X_3}$ and $\D_P$,
+\[
+ \tfrac1{64}\,\mu_P\le\mu_{X_2}^2\mu_{X_3}\mu_P\le\bigl(\tfrac12-\mu_{X_2}\bigr)^2\le4^N\delta^2 .
+\]
+Hence $\eta\le64\cdot4^N\delta^2$. As $\delta\le\eta\le\omega$, this gives $\delta\le64\cdot4^N\omega\,\delta$, which contradicts~\eqref{eq:omega} and $\delta>0$. This completes the proof of Theorem~\ref{thm:main}. \qed
+
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main} and the conjecture have been checked in Lean~4~\cite{Lean} using the library mathlib~\cite{mathlib}. The source is distributed with this paper. The definitions and statements are the following.
+\begin{verbatim}
+  def Wise {n : ℕ} (r s : ℕ) (F : Finset (Finset (Fin n))) : Prop :=
+    ∀ A : Fin r → Finset (Fin n), (∀ i, A i ∈ F) →
+      s ≤ (univ.filter fun x : Fin n => ∀ i, x ∈ A i).card
+
+  def best (n : ℕ) (Φ : Finset (Finset (Fin n)) → Prop) : ℝ :=
+    ((univ.filter Φ).sup Finset.card : ℕ) / 2 ^ n
+
+  def single (r s n : ℕ) : ℝ := best n (Wise r s)
+
+  def joint (r s t n : ℕ) : ℝ := best n fun F => Wise r s F ∧ Wise 2 t F
+
+  def Incompatible (r s t : ℕ) : Prop :=
+    liminf (fun n => single r s n * single 2 t n) atTop =
+      liminf (fun n => joint r s t n) atTop
+
+  def Conjecture : Prop :=
+    ∀ s ≥ 1, ∃ t₀ : ℕ, ∀ t ≥ t₀, Incompatible 3 s t
+
+  theorem half (hr : 3 ≤ r) (hs : 1 ≤ s) :
+      ∃ q : ℝ, Tendsto (single r s) atTop (𝓝 q) ∧
+        (∀ n, single r s n ≤ q) ∧ ∃ t₀ : ℕ, ∀ t ≥ t₀,
+          Tendsto (single 2 t) atTop (𝓝 (1/2)) ∧
+          (∀ n, joint r s t n < q / 2) ∧
+          Tendsto (joint r s t) atTop (𝓝 (q / 2))
+
+  theorem conjecture : Conjecture
+\end{verbatim}
+Here \texttt{Finset (Fin n)} is the type of subsets of an $n$-element set. So \texttt{single r s n} is $w_{r,s}(n)$ and \texttt{joint r s t n} is $W_{r,s,t}(n)$. The proofs depend on no axioms beyond the three standard ones of Lean (\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}), and they follow the arguments above. Corollary~\ref{cor:Q} is not part of the formalization, because it uses the theorem of Ma.
+
+\section*{Use of artificial intelligence}
+
+AI agents (OpenAI Codex and Anthropic Claude) produced the mathematical arguments, the Lean formalization, the literature search and the text of this paper. As of the date above, no person has checked the paper. The literature search found no earlier proof of the conjecture for any $s\ge2$, but it was not exhaustive, and no claim of priority is made.
+
+\begin{thebibliography}{99}
+
+\bibitem{Ban} A.~Banerjee, A proof of a Frankl--Kupavskii conjecture on intersecting families, \emph{Combinatorica} \textbf{44} (2024), 1053--1061. \href{https://doi.org/10.1007/s00493-024-00105-3}{doi:10.1007/s00493-024-00105-3}.
+
+\bibitem{Fr87} P.~Frankl, The shifting technique in extremal set theory, in \emph{Surveys in Combinatorics 1987}, London Math. Soc. Lecture Note Ser. \textbf{123}, Cambridge Univ. Press, 1987, pp.~81--110.
+
+\bibitem{FK} P.~Frankl and A.~Kupavskii, Incompatible intersection properties, \emph{Combinatorica} \textbf{39} (2019), 1255--1266. \href{https://doi.org/10.1007/s00493-019-4064-6}{doi:10.1007/s00493-019-4064-6}.
+
+\bibitem{FWYZ} P.~Frankl, J.~Wang, Y.~Yang and Y.~Zhang, The maximum size of an $r$-wise $t$-intersecting family for $r\ge5$, preprint, 2026. \href{https://arxiv.org/abs/2612.26851}{arXiv:2612.26851}.
+
+\bibitem{Harris} T.~E. Harris, A lower bound for the critical probability in a certain percolation process, \emph{Proc. Cambridge Philos. Soc.} \textbf{56} (1960), 13--20. \href{https://doi.org/10.1017/S0305004100034241}{doi:10.1017/S0305004100034241}.
+
+\bibitem{Kl66} D.~J. Kleitman, Families of non-disjoint subsets, \emph{J. Combin. Theory} \textbf{1} (1966), 153--155. \href{https://doi.org/10.1016/S0021-9800(66)80012-1}{doi:10.1016/S0021-9800(66)80012-1}.
+
+\bibitem{Ma} Y.~Ma, The Erd\H{o}s--Frankl conjecture on multiple intersections in the Boolean cube, preprint, 2026. \href{https://arxiv.org/abs/2612.29659v1}{arXiv:2612.29659v1}.
+
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{Lean} L.~de Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, pp.~625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{Sperner} E.~Sperner, Ein Satz \"uber Untermengen einer endlichen Menge, \emph{Math. Z.} \textbf{27} (1928), 544--548. \href{https://doi.org/10.1007/BF01171114}{doi:10.1007/BF01171114}.
+
+\end{thebibliography}
+
+\end{document}
